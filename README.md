@@ -10,7 +10,7 @@ This repository defines **cross-engine invariants and envelope types** — not r
 - Capability descriptors (engine advertises what it supports).
 - Asset references and style-profile schema (v0, capability-gated).
 - Diagnostics/error envelope and preview/export metadata.
-- Protocol versioning (`vp/0.1`).
+- Protocol wire version (`vp/0.1`) + additive crate/doc revisions (v0.2 types/docs).
 
 ## What it does NOT own
 

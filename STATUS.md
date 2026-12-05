@@ -9,4 +9,4 @@ Every number below describes **this repository only**.
 | Repository | visual-protocol |
 | Toolchain | rustc 1.100.0 (0ef1bc386 2026-11-09) |
 | Crates | 2 |
-| Tests (declared) | 5 |
+| Tests (declared) | 10 |
