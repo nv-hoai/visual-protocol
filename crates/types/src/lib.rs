@@ -107,6 +107,12 @@ impl Diagnostic {
 pub struct ErrorEnvelope {
     pub code: String,
     pub message: String,
+    /// Optional recovery hint for an agent/user.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub hint: Option<String>,
+    /// Optional structured details (e.g. current_revision on conflict).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub details: Option<serde_json::Value>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub diagnostics: Vec<Diagnostic>,
 }
@@ -116,9 +122,29 @@ impl ErrorEnvelope {
         Self {
             code: code.into(),
             message: message.into(),
+            hint: None,
+            details: None,
             diagnostics: Vec::new(),
         }
     }
+
+    pub fn with_hint(mut self, hint: impl Into<String>) -> Self {
+        self.hint = Some(hint.into());
+        self
+    }
+
+    pub fn with_details(mut self, details: serde_json::Value) -> Self {
+        self.details = Some(details);
+        self
+    }
+}
+
+/// Canonical error codes for contract-level failures (v0.2 guidance).
+pub mod codes {
+    pub const NO_DOCUMENT: &str = "no_document";
+    pub const REVISION_MISMATCH: &str = "revision_mismatch";
+    pub const INVALID_REQUEST: &str = "invalid_request";
+    pub const EXPORT_FAILED: &str = "export_failed";
 }
 
 /// Metadata about a rendered/exported artifact.
@@ -184,5 +210,16 @@ mod tests {
         let p = StyleProfile::default();
         assert_eq!(p.name, "");
         assert!(p.hints.is_empty());
+    }
+
+    #[test]
+    fn error_envelope_carries_hint_and_details() {
+        let e = ErrorEnvelope::new(codes::REVISION_MISMATCH, "revision mismatch")
+            .with_hint("fetch current revision")
+            .with_details(serde_json::json!({"current_revision": 3}));
+        let j = serde_json::to_value(&e).unwrap();
+        assert_eq!(j["code"], "revision_mismatch");
+        assert_eq!(j["hint"], "fetch current revision");
+        assert_eq!(j["details"]["current_revision"], 3);
     }
 }
