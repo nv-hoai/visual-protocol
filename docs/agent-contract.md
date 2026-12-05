@@ -22,6 +22,15 @@ See `docs/examples.md` for conformance payload examples.
 
 See `vp-types`: `DocumentState`, `CapabilityDescriptor`, `Diagnostic`, `ErrorEnvelope`, `PreviewMetadata`, `ExportMetadata`.
 
+## Response-key conventions (v0.2 guidance)
+
+Engines keep their engine-specific success keys for compatibility (`success` in pixelforge, `ok` in vectorforge/paintforge MCP) **and** include the shared vp fields alongside:
+
+- `document_state` (`vp_types::DocumentState`) on success responses that mutate/return state.
+- `vp_error` (`vp_types::ErrorEnvelope`) on error responses, alongside any legacy engine error field.
+
+Consumers should read the vp fields; the engine-specific keys are not contract. Conformance payloads are pinned in `crates/types/tests/conformance.rs`.
+
 ## Non-goal
 
 This contract does not standardize pixel/vector/paint operation payloads.
