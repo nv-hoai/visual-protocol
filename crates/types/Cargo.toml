@@ -1,0 +1,10 @@
+[package]
+name = "vp-types"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Shared contract types for the Visual Forge engine ecosystem"
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
